@@ -48,6 +48,7 @@
     "@babel/preset-env": "^7.12.1",
     "@babel/preset-react": "^7.12.1",
     "@babel/register": "^7.10.1",
+    "@cfaester/enzyme-adapter-react-18": "^0.8.0",
     "@emotion/react": "^11.10.5",
     "@emotion/styled": "^11.10.5",
     "@lopatnov/rollup-plugin-uglify": "^2.1.1",
@@ -57,7 +58,6 @@
     "@rollup/plugin-commonjs": "^12.0.0",
     "@rollup/plugin-node-resolve": "^8.0.0",
     "@rollup/plugin-replace": "^2.3.2",
-    "@cfaester/enzyme-adapter-react-18": "^0.8.0",
     "babel-eslint": "^10.1.0",
     "babel-loader": "^8.1.0",
     "babel-plugin-istanbul": "^6.0.0",
@@ -97,19 +97,19 @@
     "style-loader": "^1.2.1",
     "webpack": "^4.43.0",
     "webpack-cli": "^3.3.11",
-    "webpack-dev-server": "^3.11.0"
+    "webpack-dev-server": "^4.11.1"
   },
   "peerDependencies": {
-    "@emotion/react": "^11.10.5",
-    "@mui/icons-material": "^5.11.0",
-    "@mui/material": "^5.11.0",
+    "@emotion/react": "^11.14.0",
+    "@mui/icons-material": "^6.4.8",
+    "@mui/material": "^6.4.8",
     "react": "^16.8.0 || ^17.0.2 || ^18.3.1",
     "react-dom": "^16.8.0 || ^17.0.2 || ^18.3.1"
   },
   "dependencies": {
-    "@babel/runtime-corejs3": "^7.12.1",
-    "@emotion/cache": "^11.7.1",
-    "clsx": "^1.1.1",
+    "@babel/runtime-corejs3": "^7.27.0",
+    "@emotion/cache": "^11.14.0",
+    "clsx": "^2.1.1",
     "lodash.assignwith": "^4.2.0",
     "lodash.clonedeep": "^4.5.0",
     "lodash.debounce": "^4.0.8",
@@ -119,12 +119,11 @@
     "lodash.isundefined": "^3.0.1",
     "lodash.memoize": "^4.1.2",
     "lodash.merge": "^4.6.2",
-    "prop-types": "^15.7.2",
+    "prop-types": "^15.8.1",
     "react-dnd": "^16.0.1",
     "react-dnd-html5-backend": "^16.0.1",
-    "react-sortable-tree-patch-react-17": "^2.9.0",
     "react-to-print": "^3.0.5",
-    "tss-react": "^3.6.0"
+    "tss-react": "^3.7.1"
   },
   "side-effects": false,
   "nyc": {
