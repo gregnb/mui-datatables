@@ -3,6 +3,7 @@
   "version": "4.3.0",
   "description": "Datatables for React using Material-UI",
   "main": "dist/index.js",
+  "module": "dist/esm/index.js",
   "files": [
     "dist"
   ],
@@ -20,7 +21,7 @@
     "prettier-win": "forfiles /p \"src\" /s /m *.js /c \"cmd /c prettier --write @path\" && forfiles /p \"docs\" /s /m *.js /c \"cmd /c prettier --write @path\" && forfiles /p \"test\" /s /m *.js /c \"cmd /c prettier --write @path\"",
     "prettier": "npm run prettier-linux || npm run prettier-win",
     "lint": "eslint src",
-    "build": "cross-env NODE_ENV=production npm run prettier && rollup -c",
+    "build": "cross-env NODE_ENV=production npm run prettier && rollup -c && rollup -c rollup.esm.config.js",
     "prepare": "npm run build"
   },
   "repository": {
