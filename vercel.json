@@ -1,7 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "npm run docs:build",
+  "buildCommand": "npm run vercel-build",
   "outputDirectory": "docs/out",
-  "framework": "nextjs",
-  "installCommand": "npm install"
+  "installCommand": "npm install --legacy-peer-deps"
 }
