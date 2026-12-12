@@ -34,7 +34,7 @@ const TableSearch = ({ options, searchText, onSearch, onHide }) => {
   };
 
   const onKeyDown = event => {
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' && !options.searchAlwaysOpen) {
       onHide();
     }
   };
