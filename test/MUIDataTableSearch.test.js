@@ -82,6 +82,16 @@ describe('<TableSearch />', function() {
     assert.strictEqual(onHide.callCount, 1);
   });
 
+  it('should keep an always-open search bar visible when hitting Escape', () => {
+    const options = { textLabels: getTextLabels(), searchAlwaysOpen: true };
+    const onHide = spy();
+    const wrapper = mount(<TableSearch onHide={onHide} options={options} />);
+
+    wrapper.find(TextField).prop('onKeyDown')({ key: 'Escape' });
+    assert.strictEqual(onHide.callCount, 0);
+    wrapper.unmount();
+  });
+
   it('should hide not hide search bar when entering anything but the ESCAPE key', () => {
     const options = { textLabels: getTextLabels() };
     const onHide = spy();
