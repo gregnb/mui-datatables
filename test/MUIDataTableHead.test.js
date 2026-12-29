@@ -3,6 +3,7 @@ import { spy, stub } from 'sinon';
 import { mount, shallow } from 'enzyme';
 import { assert, expect, should } from 'chai';
 import TableHead from '../src/components/TableHead';
+import TableSelectCell from '../src/components/TableSelectCell';
 import TableHeadCell from '../src/components/TableHeadCell';
 import Checkbox from '@mui/material/Checkbox';
 import Tooltip from '@mui/material/Tooltip';
@@ -130,6 +131,30 @@ describe('<TableHead />', function() {
     instance.simulate('change', { target: { value: 'checked' } });
 
     assert.strictEqual(rowSelectUpdate.callCount, 1);
+  });
+
+  it('should reflect only displayed selectable rows in the header without a select toolbar', () => {
+    const options = {
+      selectableRows: 'multiple',
+      selectToolbarPlacement: 'none',
+      isRowSelectable: dataIndex => dataIndex % 2 === 1,
+    };
+    const data = [{ dataIndex: 1 }, { dataIndex: 2 }, { dataIndex: 3 }];
+    const selectedRows = { data: [{ dataIndex: 1 }], lookup: { 1: true } };
+    const wrapper = shallow(
+      <TableHead columns={columns} options={options} data={data} count={data.length} selectedRows={selectedRows} />,
+    );
+    const header = () => wrapper.find(TableSelectCell);
+    assert.isFalse(header().prop('checked'));
+    assert.isTrue(header().prop('indeterminate'));
+
+    wrapper.setProps({ data: data.slice(0, 2), count: 2 });
+    assert.isTrue(header().prop('checked'));
+    assert.isFalse(header().prop('indeterminate'));
+
+    wrapper.setProps({ data: data.slice(1), count: 2 });
+    assert.isFalse(header().prop('checked'));
+    assert.isFalse(header().prop('indeterminate'));
   });
 
   it('should render a table head with checkbox if selectableRows = multiple', () => {

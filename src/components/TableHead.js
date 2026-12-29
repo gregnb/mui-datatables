@@ -63,27 +63,30 @@ const TableHead = ({
   let isIndeterminate = numSelected > 0 && numSelected < count;
   let isChecked = numSelected > 0 && numSelected >= count;
 
-  // When the disableToolbarSelect option is true, there can be
-  // selected items that aren't visible, so we need to be more
-  // precise when determining if the head checkbox should be checked.
   if (
-    options.disableToolbarSelect === true ||
-    options.selectToolbarPlacement === 'none' ||
-    options.selectToolbarPlacement === 'above'
+    numSelected > 0 &&
+    options.selectToolbarPlacement === 'none' &&
+    options.selectableRows === 'multiple' &&
+    options.selectableRowsHeader !== false &&
+    !options.selectableRowsHideCheckboxes
   ) {
-    if (isChecked) {
-      for (let ii = 0; ii < data.length; ii++) {
-        if (!selectedRows.lookup[data[ii].dataIndex]) {
-          isChecked = false;
-          isIndeterminate = true;
-          break;
-        }
+    // Hidden and disabled rows are outside the header checkbox's scope.
+    let hasSelected = false;
+    let hasUnselected = false;
+    for (const { dataIndex } of data) {
+      if (options.isRowSelectable && !options.isRowSelectable(dataIndex, selectedRows)) continue;
+      if (selectedRows.lookup[dataIndex]) {
+        hasSelected = true;
+      } else {
+        hasUnselected = true;
       }
-    } else {
-      if (numSelected > count) {
-        isIndeterminate = true;
-      }
+      if (hasSelected && hasUnselected) break;
     }
+    isChecked = hasSelected && !hasUnselected;
+    isIndeterminate = hasSelected && hasUnselected;
+  } else if (isChecked && (options.disableToolbarSelect === true || options.selectToolbarPlacement === 'above')) {
+    isChecked = data.every(({ dataIndex }) => selectedRows.lookup[dataIndex]);
+    isIndeterminate = !isChecked;
   }
 
   let orderedColumns = columnOrder.map((colIndex, idx) => {

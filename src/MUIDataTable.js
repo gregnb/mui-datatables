@@ -1618,42 +1618,36 @@ class MUIDataTable extends React.Component {
       this.setState(
         prevState => {
           const { displayData, selectedRows: prevSelectedRows } = prevState;
-          const selectedRowsLen = prevState.selectedRows.data.length;
-          let isDeselect =
-            selectedRowsLen === displayData.length || (selectedRowsLen < displayData.length && selectedRowsLen > 0);
-
-          let selectedRows = displayData.reduce((arr, d, i) => {
-            const selected = isRowSelectable ? isRowSelectable(displayData[i].dataIndex, prevSelectedRows) : true;
-            selected && arr.push({ index: i, dataIndex: displayData[i].dataIndex });
-            return arr;
+          const eligibleRows = displayData.reduce((rows, { dataIndex }, index) => {
+            if (!isRowSelectable || isRowSelectable(dataIndex, prevSelectedRows)) {
+              rows.push({ index, dataIndex });
+            }
+            return rows;
           }, []);
 
-          let newRows = [...selectedRows];
-          let selectedMap = buildMap(newRows);
+          // Without a select toolbar, filtering can hide previous selections.
+          // Only a selection within the header's target rows should trigger a clear.
+          const keepFilteredRows = this.options.selectToolbarPlacement === STP.NONE;
+          const selectedCount = prevSelectedRows.data.length;
+          const isDeselect =
+            selectedCount > 0 &&
+            (keepFilteredRows
+              ? eligibleRows.some(({ dataIndex }) => prevSelectedRows.lookup[dataIndex])
+              : selectedCount <= displayData.length);
 
-          // if the select toolbar is disabled, the rules are a little different
-          if (this.options.selectToolbarPlacement === STP.NONE) {
-            if (selectedRowsLen > displayData.length) {
-              isDeselect = true;
-            } else {
-              for (let ii = 0; ii < displayData.length; ii++) {
-                if (!selectedMap[displayData[ii].dataIndex]) {
-                  isDeselect = true;
-                }
-              }
-            }
-          }
-
+          let newRows = eligibleRows;
           if (isDeselect) {
-            newRows = prevState.selectedRows.data.filter(({ dataIndex }) => !selectedMap[dataIndex]);
-            selectedMap = buildMap(newRows);
+            const eligibleMap = buildMap(eligibleRows);
+            newRows = prevSelectedRows.data.filter(({ dataIndex }) => !eligibleMap[dataIndex]);
+          } else if (keepFilteredRows && selectedCount > 0) {
+            newRows = prevSelectedRows.data.concat(eligibleRows);
           }
 
           return {
             curSelectedRows: newRows,
             selectedRows: {
               data: newRows,
-              lookup: selectedMap,
+              lookup: buildMap(newRows),
             },
             previousSelectedRow: null,
           };
