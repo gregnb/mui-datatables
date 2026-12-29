@@ -1694,6 +1694,61 @@ describe('<MUIDataTable />', function() {
     assert.deepEqual(state.selectedRows.data, expectedResult);
   });
 
+  it('should toggle only selectable rows from the header without a select toolbar', () => {
+    const options = {
+      selectToolbarPlacement: 'none',
+      isRowSelectable: dataIndex => dataIndex % 2 === 1,
+      onRowSelectionChange: spy(),
+    };
+    const wrapper = shallow(<MUIDataTable columns={columns} data={data} options={options} />).dive();
+
+    wrapper.instance().selectRowUpdate('head', null);
+    assert.deepEqual(wrapper.state('selectedRows'), {
+      data: [
+        { index: 1, dataIndex: 1 },
+        { index: 3, dataIndex: 3 },
+      ],
+      lookup: { 1: true, 3: true },
+    });
+    assert.deepEqual(options.onRowSelectionChange.firstCall.args[2], [1, 3]);
+
+    wrapper.instance().selectRowUpdate('head', null);
+    assert.deepEqual(wrapper.state('selectedRows'), { data: [], lookup: {} });
+    assert.deepEqual(options.onRowSelectionChange.secondCall.args[2], []);
+  });
+
+  it('should keep filtered selections when toggling a different selectable row without a select toolbar', () => {
+    const options = {
+      selectToolbarPlacement: 'none',
+      isRowSelectable: dataIndex => dataIndex % 2 === 1,
+      rowsSelected: [1],
+    };
+    const wrapper = shallow(<MUIDataTable columns={columns} data={data} options={options} />).dive();
+    const instance = wrapper.instance();
+    instance.searchTextUpdate('James');
+
+    instance.selectRowUpdate('head', null);
+    assert.deepEqual(wrapper.state('selectedRows').lookup, { 1: true, 3: true });
+    assert.deepEqual(wrapper.state('selectedRows').data[1], { index: 1, dataIndex: 3 });
+
+    instance.selectRowUpdate('head', null);
+    assert.deepEqual(wrapper.state('selectedRows').lookup, { 1: true });
+  });
+
+  it('should clear a partial selection without changing disabled rows when there is no select toolbar', () => {
+    const options = {
+      selectToolbarPlacement: 'none',
+      isRowSelectable: dataIndex => dataIndex !== 0,
+      rowsSelected: [0, 1],
+    };
+    const wrapper = shallow(<MUIDataTable columns={columns} data={data} options={options} />).dive();
+
+    wrapper.instance().selectRowUpdate('head', null);
+    assert.deepEqual(wrapper.state('selectedRows').lookup, { 0: true });
+    wrapper.instance().selectRowUpdate('head', null);
+    assert.deepEqual(wrapper.state('selectedRows').lookup, { 0: true, 1: true, 2: true, 3: true });
+  });
+
   it('If selectableRows=single, only the last cell must be selected when calling selectRowUpdate method with type=cell.', () => {
     const options = { selectableRows: 'single' };
     const shallowWrapper = shallow(<MUIDataTable columns={columns} data={data} options={options} />).dive();
